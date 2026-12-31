@@ -13,10 +13,18 @@ CREATE TABLE IF NOT EXISTS employees (
 """)
 conn.commit()
 
+def read_number(prompt):
+    # Keep asking until a whole number is typed, so a typo never stops the program
+    while True:
+        value = input(prompt)
+        if value.isdigit():
+            return int(value)
+        print("Please enter a whole number")
+
 def add_employee():
     name = input("Name: ")
     role = input("Role: ")
-    salary = int(input("Salary: "))
+    salary = read_number("Salary: ")
     cursor.execute("INSERT INTO employees VALUES (NULL, ?, ?, ?)", (name, role, salary))
     conn.commit()
 
@@ -26,15 +34,17 @@ def view_employees():
         print(row)
 
 def update_employee():
-    eid = int(input("Employee ID: "))
-    salary = int(input("New Salary: "))
+    eid = read_number("Employee ID: ")
+    salary = read_number("New Salary: ")
     cursor.execute("UPDATE employees SET salary=? WHERE id=?", (salary, eid))
     conn.commit()
+    print("Employee updated" if cursor.rowcount else "Employee not found")
 
 def delete_employee():
-    eid = int(input("Employee ID: "))
+    eid = read_number("Employee ID: ")
     cursor.execute("DELETE FROM employees WHERE id=?", (eid,))
     conn.commit()
+    print("Employee deleted" if cursor.rowcount else "Employee not found")
 
 while True:
     print("\n1.Add 2.View 3.Update 4.Delete 5.Exit")
